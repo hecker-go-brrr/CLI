@@ -1,0 +1,18 @@
+name: build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        cxx: [g++, clang++]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Compile (${{ matrix.cxx }}, warnings as errors)
+        run: ${{ matrix.cxx }} -std=c++17 -O2 -Wall -Wextra -Werror -o brsh main.cpp commands.cpp
+      - name: Smoke test
+        run: printf 'pwd\ncd /tmp\npwd\nexit\n' | ./brsh
